@@ -1,0 +1,14 @@
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+wazuh-install-files.tar
+wazuh-passwords.txt
+# Fichiers locaux
+.DS_Store
+~$*
+*.log
+*.bak

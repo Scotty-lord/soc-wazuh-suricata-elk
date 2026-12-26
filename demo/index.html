@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démo SOC TechBio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#11161c;--panel:#18202a;--panel2:#1e2833;--line:#2c3947;--ink:#e6edf3;--mute:#9aa8b6;--blue:#3d8fe8;--teal:#20b2a6;--red:#ef5350;--amber:#e0a43a;--term:#0b0f14}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(16px,3vw)}
+header{background:#0d2a45;border-bottom:1px solid var(--line)}
+header .wrap{padding-block:22px 18px;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(28px,3.4vw,42px);line-height:1.05;margin:0 0 6px}
+header p{margin:0;color:#c3d3e4;max-width:70ch}
+.note{background:#3a2a0c;color:#f6dca6;border-bottom:1px solid #5a4214}
+.note .wrap{padding-block:10px;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px}
+.ctl button,.ctl select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 16px;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.ctl .go{background:var(--teal);border-color:var(--teal);color:#062421;font-weight:700}
+.ctl .go:disabled{opacity:.5;cursor:default}
+.ctl label{color:var(--mute);font-size:15px;display:flex;gap:8px;align-items:center}
+:focus-visible{outline:3px solid #8cc4ff;outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;padding-bottom:16px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.card h2{font-size:14px;font-weight:600;margin:0;padding:9px 14px;background:var(--panel2);border-bottom:1px solid var(--line);color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.term{background:var(--term);font:14px/1.5 "IBM Plex Mono",ui-monospace,Menlo,monospace;padding:12px 14px;height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word;margin:0}
+.term .p{color:#7ee787}.term .c{color:var(--ink)}.term .d{color:var(--mute)}.term .w{color:var(--amber)}.term .a{color:#ff8a80;font-weight:600}.term .ok{color:#7ee787;font-weight:600}
+.col{display:flex;flex-direction:column;gap:16px}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px}
+.node{flex:1 1 120px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;transition:background .3s,border-color .3s}
+.node b{display:block;font-size:14px}.node span{color:var(--mute);font-size:13px}
+.node.on{background:#0f3d39;border-color:var(--teal)}
+.node.hit{background:#4a1c1c;border-color:var(--red)}
+.arr{color:var(--mute);font-size:14px}
+.vps{display:flex;gap:16px;padding:0 14px 12px;color:var(--mute);font-size:13px;flex-wrap:wrap}
+.mttd{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line)}
+.mttd div{background:var(--panel);padding:12px 14px}
+.mttd small{display:block;color:var(--mute);font-size:13px}
+.mttd strong{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+#mVal.hot{color:var(--red)}
+.kq{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.kq code{background:var(--term);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:14px "IBM Plex Mono",monospace;flex:1 1 200px}
+.kq span{color:var(--mute);font-size:14px}
+.scroll{overflow:auto;max-height:330px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:var(--panel2);text-align:left;font-weight:600;color:var(--mute);padding:7px 10px;border-bottom:1px solid var(--line)}
+td{padding:7px 10px;border-bottom:1px solid #222c37;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover{background:#1f2b38}
+tr.crit td{background:#3a1717}
+.lv{display:inline-block;min-width:28px;text-align:center;border-radius:4px;padding:0 6px;font-weight:700;font-size:13px}
+.l5{background:#2b3c52}.l7{background:#6b4a12}.l10{background:#8e2020}
+#doc{margin:0;padding:12px 14px;background:var(--term);font:13px/1.45 "IBM Plex Mono",monospace;border-top:1px solid var(--line);max-height:240px;overflow:auto;white-space:pre}
+.empty{color:var(--mute);padding:14px}
+.res{border-top:1px solid var(--line);background:#0e1318}
+.res .wrap{padding-block:22px 30px}
+.res h2{font-size:20px;margin:0 0 12px}
+.rows{display:grid;gap:10px}
+.r{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) auto;gap:12px;align-items:center;font-size:15px}
+.bar{height:12px;background:#22303d;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.r .t{color:var(--mute)}
+@media(max-width:600px){.r{grid-template-columns:minmax(0,1fr)}.term{height:220px}}
+@media(prefers-reduced-motion:reduce){.node{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div><h1>Démo SOC : détection en conditions réelles</h1>
+<p>TechBio Solutions · Wazuh 4.7 + Suricata 8.0 (SOC-Core) → Filebeat :5044 → Elasticsearch, Logstash, Kibana 8.19 (SOC-ELK)</p></div>
+</div></header>
+<div class="note"><div class="wrap"><b>Reconstitution.</b> Cette page rejoue les deux tests menés sur le déploiement OVHcloud réel, avec les commandes et les délais de détection réellement mesurés (69,15 s et 436,6 s). Ce n'est pas une exécution en direct.</div></div>
+
+<div class="wrap">
+<div class="ctl" role="toolbar" aria-label="Commandes de la démo">
+<button id="bS1" aria-pressed="true">Scénario 1 · Brute force SSH</button>
+<button id="bS4" aria-pressed="false">Scénario 4 · Exfiltration (FIM)</button>
+<button id="bS4r" aria-pressed="false">Variante · lecture seule</button>
+<label for="speed">Vitesse
+<select id="speed"><option value="1">×1 temps réel</option><option value="5">×5</option><option value="10">×10</option><option value="30">×30</option></select></label>
+<button id="go" class="go">Lancer</button>
+<button id="reset">Réinitialiser</button>
+</div>
+
+<div class="grid">
+<div class="col">
+<section class="card"><h2><span>Terminal 1 · ubuntu@soc-core (attaquant)</span><span id="t1tag">Hydra v9.2</span></h2><pre class="term" id="t1" aria-live="polite"></pre></section>
+<section class="card"><h2><span>Terminal 2 · ubuntu@soc-core (mesure)</span><span>mesure_mttd.sh</span></h2><pre class="term" id="t2" aria-live="polite"></pre></section>
+</div>
+<div class="col">
+<section class="card"><h2><span>Chaîne de collecte</span><span id="clock">t = 0,0 s</span></h2>
+<div class="pipe" id="pipe"></div>
+<div class="vps"><span>VPS1 SOC-Core : Wazuh Manager, Suricata, Filebeat</span><span>VPS2 SOC-ELK : Logstash, Elasticsearch, Kibana</span></div>
+<div class="mttd">
+<div><small>Chronomètre</small><strong id="chrono">0,00 s</strong></div>
+<div><small>MTTD mesuré</small><strong id="mVal">—</strong></div>
+<div><small>Règle attendue</small><strong id="rule">5763</strong></div>
+</div></section>
+<section class="card"><h2><span>Kibana · Discover · wazuh-alerts-*</span><span id="hits">0 résultat</span></h2>
+<div class="kq"><code id="kq">rule.groups : sshd</code><span>Last 15 minutes</span></div>
+<div class="scroll"><table><thead><tr><th>Heure</th><th>rule.id</th><th>Niveau</th><th>Description</th><th>MITRE</th></tr></thead><tbody id="tb"></tbody></table><div class="empty" id="emp">Aucune alerte pour l'instant. Lance le scénario.</div></div>
+<pre id="doc" hidden></pre>
+</section>
+</div>
+</div>
+</div>
+
+<section class="res"><div class="wrap">
+<h2>Résultats mesurés sur le déploiement réel</h2>
+<div class="rows">
+<div class="r"><b>Scénario 1 · Brute force SSH (T1110.001)</b><div class="bar"><i style="width:15.8%"></i></div><span>69,15 s · règle 5763, niveau 10</span></div>
+<div class="r"><b>Scénario 4 · Exfiltration, volet FIM</b><div class="bar"><i style="width:100%"></i></div><span>436,6 s · règle 550, niveau 7</span></div>
+<div class="r"><b>Scénarios 2, 3 et volet DNS du 4</b><span class="t">Théoriques, non testés (raisons éthiques et matérielles)</span><span></span></div>
+</div>
+<p class="t" style="color:var(--mute);margin:16px 0 0;font-size:15px">Constat du test FIM : une simple lecture (<code>cat</code>) ne déclenche aucune alerte ; seule une modification (<code>touch</code>) est détectée. Les listes de mots de passe et l'ordre des tentatives affichés ici sont illustratifs.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fr=(n,d)=>n.toFixed(d).replace('.',',');
+const nodes=[['src','Source','attaque / fichiers'],['wz','Wazuh Manager','analyse, règles'],['fb','Filebeat','→ :5044'],['ls','Logstash','soc-elk'],['es','Elasticsearch','8.19'],['kb','Kibana','Discover']];
+$('pipe').innerHTML=nodes.map((n,i)=>(i?'<span class="arr">→</span>':'')+`<div class="node" id="n_${n[0]}"><b>${n[1]}</b><span>${n[2]}</span></div>`).join('');
+const PR='<span class="p">ubuntu@soc-core:~$</span> ';
+const pw=['123456','password','admin','letmein','qwerty','azerty','soleil','bonjour','techbio','welcome','12345678','motdepasse','iloveyou','princess','football','monkey','dragon','sunshine','master','111111','abc123','passw0rd','paris2026','lyon2026','biotech','root','toor','changeme','secret','test'];
+let sc='S1',ev=[],sim=0,run=false,last=0,base=null,rows=[],raf=0,done=false;
+const hh=t=>{const d=new Date(base.getTime()+t*1000);return d.toLocaleTimeString('fr-FR')};
+const ts=t=>{const d=new Date(base.getTime()+t*1000);return d.toLocaleDateString('fr-FR')+' '+d.toLocaleTimeString('fr-FR')+','+String(d.getMilliseconds()).padStart(3,'0')};
+function out(id,html){const el=$(id);el.insertAdjacentHTML('beforeend',html+'\n');el.scrollTop=el.scrollHeight}
+function flow(level){nodes.forEach((n,i)=>setTimeout(()=>{const e=$('n_'+n[0]);e.classList.add(level>=10?'hit':'on');setTimeout(()=>e.classList.remove('on','hit'),900)},i*180))}
+function kib(t,r){rows.unshift({t,...r});render()}
+function render(){
+ $('emp').hidden=rows.length>0;
+ $('hits').textContent=rows.length+(rows.length>1?' résultats':' résultat');
+ $('tb').innerHTML=rows.map((r,i)=>`<tr class="row${r.level>=10?' crit':''}" data-i="${i}" tabindex="0"><td>${esc(hh(r.t))}</td><td>${esc(r.id)}</td><td><span class="lv l${r.level}">${r.level}</span></td><td>${esc(r.desc)}</td><td>${esc(r.mitre||'')}</td></tr>`).join('');
+}
+function showDoc(i){const r=rows[i];if(!r)return;const d={'@timestamp':ts(r.t),agent:{id:'000',name:'soc-core'},manager:{name:'soc-core'},rule:{id:r.id,level:r.level,description:r.desc,groups:r.groups,mitre:r.mitre?{id:[r.mitre],tactic:[r.tactic]}:undefined},location:r.loc,...(r.extra||{})};$('doc').hidden=false;$('doc').textContent=JSON.stringify(d,null,2)}
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)showDoc(+tr.dataset.i)});
+$('tb').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr');if(tr)showDoc(+tr.dataset.i)}});
+function alertLog(t,rule,level,desc,extra){out('t2',`<span class="a">>>> ALERTE DÉTECTÉE : Rule: ${rule} (level ${level}) -> '${esc(desc)}'</span>`);if(extra)out('t2',`<span class="d">${esc(extra)}</span>`)}
+
+function buildS1(){
+ const e=[];
+ e.push([0,()=>{out('t2',PR+'<span class="c">sudo ~/mesure_mttd.sh 5763</span>');out('t2',`Chrono lancé à ${hh(0)}, en attente de la règle 5763...`)}]);
+ e.push([1,()=>{out('t1',PR+'<span class="c">hydra -l testattack -P /tmp/wordlist.txt ssh://localhost -t 4 -V</span>');out('t1','<span class="d">Hydra v9.2 (c) 2021 by van Hauser/THC &amp; David Maciejak - Please do not use in military or secret service organizations, or for illegal purposes.</span>');out('t1',`<span class="d">Hydra (https://github.com/vanhauser-thc/thc-hydra) starting at ${hh(1)}</span>`);out('t1','[DATA] max 4 tasks per 1 server, overall 4 tasks, 30 login tries (l:1/p:30), ~8 tries per task');out('t1','[DATA] attacking ssh://localhost:22/');$('n_src').classList.add('on')}]);
+ pw.forEach((p,i)=>{const t=3+i*2.1;e.push([t,()=>out('t1',`[ATTEMPT] target localhost - login "testattack" - pass "${p}" - ${i+1} of 30 [child ${i%4}] (0/0)`)]);
+  e.push([t+1.2,()=>{kib(t+1.2,{id:'5760',level:5,desc:'sshd: authentication failed.',mitre:'T1110.001',tactic:'Credential Access',groups:['syslog','sshd','authentication_failed'],loc:'/var/log/auth.log',extra:{data:{srcip:'127.0.0.1',dstuser:'testattack'}}})}])});
+ e.push([66,()=>{out('t1','1 of 1 target completed, 0 valid password found');out('t1',`<span class="d">Hydra (https://github.com/vanhauser-thc/thc-hydra) finished at ${hh(66)}</span>`);$('n_src').classList.remove('on')}]);
+ e.push([69.15,()=>{alertLog(69.15,5763,10,'sshd: brute force trying to get access to the system. Authentication failed.','Src IP: 127.0.0.1  User: testattack');out('t2','<span class="ok">>>> MTTD = 69.15 secondes</span>');setM('69,15 s');flow(10)}]);
+ e.push([70.3,()=>{kib(70.3,{id:'5763',level:10,desc:'sshd: brute force trying to get access to the system. Authentication failed.',mitre:'T1110.001',tactic:'Credential Access',groups:['syslog','sshd','authentication_failures'],loc:'/var/log/auth.log',extra:{data:{srcip:'127.0.0.1',dstuser:'testattack'}}});$('kq').textContent='rule.id : 5763';fin()}]);
+ return e;
+}
+const DIR='/opt/techbio/donnees_patients';
+function buildS4(readOnly){
+ const e=[];
+ e.push([0,()=>{out('t2',PR+'<span class="c">sudo ~/mesure_mttd.sh 550</span>');out('t2',`Chrono lancé à ${hh(0)}, en attente de la règle 550...`)}]);
+ const cmd=readOnly?`for f in ${DIR}/*.csv; do sudo cat "$f" > /dev/null; done; echo "Lecture terminée"`:`for f in ${DIR}/*.csv; do sudo touch "$f" &amp;&amp; sudo cat "$f" > /dev/null; done; echo "Exfiltration simulée terminée"`;
+ e.push([1,()=>{out('t1',PR+'<span class="c">'+cmd+'</span>');$('n_src').classList.add('on')}]);
+ for(let i=1;i<=47;i++)e.push([1+i*0.1,()=>{if(i%8===0||i===47)out('t1',`<span class="d">${readOnly?'lu':'modifié + lu'} : patients_${i}.csv (2 Mo) · ${i}/47</span>`)}]);
+ e.push([6,()=>{out('t1',readOnly?'Lecture terminée':'Exfiltration simulée terminée');out('t1','<span class="d">47 fichiers, 95 Mo</span>');$('n_src').classList.remove('on')}]);
+ if(readOnly){
+  e.push([120,()=>out('t2','<span class="d">… toujours aucune alerte 550</span>')]);
+  e.push([300,()=>out('t2','<span class="d">… toujours aucune alerte 550</span>')]);
+  e.push([500,()=>{out('t2','<span class="w">Fin de l\'observation : aucune alerte. Le FIM ne voit pas les lectures, seulement les modifications.</span>');setM('aucune');fin()}]);
+ }else{
+  e.push([436.6,()=>{alertLog(436.6,550,7,'Integrity checksum changed.',`File '${DIR}/patients_1.csv' modified\nChanged attributes: mtime`);out('t2','<span class="ok">>>> MTTD = 436.6 secondes (7,3 min)</span>');setM('436,6 s');flow(7)}]);
+  for(let i=1;i<=47;i++)e.push([437.4+i*0.05,()=>{kib(437.4+i*0.05,{id:'550',level:7,desc:`Integrity checksum changed. (patients_${i}.csv)`,mitre:'T1565.001',tactic:'Impact',groups:['ossec','syscheck','syscheck_entry_modified','syscheck_file'],loc:'syscheck',extra:{syscheck:{path:`${DIR}/patients_${i}.csv`,event:'modified',changed_attributes:['mtime']}}});if(i===47){$('kq').textContent='rule.id : 550';fin()}}]);
+ }
+ return e;
+}
+function setM(v){$('mVal').textContent=v;$('mVal').classList.toggle('hot',v!=='aucune')}
+function fin(){done=true;run=false;$('go').disabled=true;$('go').textContent='Terminé'}
+function reset(){
+ cancelAnimationFrame(raf);run=false;done=false;sim=0;rows=[];base=null;
+ ['t1','t2'].forEach(i=>$(i).innerHTML='');
+ out('t1','<span class="d">Prêt. Clique sur « Lancer ».</span>');
+ render();$('doc').hidden=true;setM('—');$('mVal').classList.remove('hot');
+ $('rule').textContent=sc==='S1'?'5763':'550';
+ $('kq').textContent=sc==='S1'?'rule.groups : sshd':'rule.groups : syscheck';
+ $('t1tag').textContent=sc==='S1'?'Hydra v9.2':'FIM / syscheck';
+ $('go').disabled=false;$('go').textContent='Lancer';tick(0);
+}
+function tick(){$('clock').textContent='t = '+fr(sim,1)+' s';$('chrono').textContent=fr(sim,2)+' s'}
+function loop(now){
+ if(!run)return;
+ const dt=Math.min(.25,(now-last)/1000);last=now;sim+=dt*(+$('speed').value);
+ while(ev.length&&ev[0][0]<=sim){ev.shift()[1]()}
+ tick();if(run)raf=requestAnimationFrame(loop);
+}
+function start(){
+ if(done)return;
+ if(run){run=false;$('go').textContent='Reprendre';return}
+ if(!base){base=new Date();$('t1').innerHTML='';ev=(sc==='S1'?buildS1():buildS4(sc==='S4r')).sort((a,b)=>a[0]-b[0])}
+ run=true;$('go').textContent='Pause';last=performance.now();raf=requestAnimationFrame(loop);
+}
+function pick(s){sc=s;[['bS1','S1'],['bS4','S4'],['bS4r','S4r']].forEach(([b,v])=>$(b).setAttribute('aria-pressed',String(v===s)));$('speed').value=s==='S1'?'1':'10';reset()}
+$('bS1').onclick=()=>pick('S1');$('bS4').onclick=()=>pick('S4');$('bS4r').onclick=()=>pick('S4r');
+$('go').onclick=start;$('reset').onclick=reset;
+reset();
+}
+</script>
+</body>
+</html>
