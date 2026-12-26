@@ -53,6 +53,10 @@ sudo IP_VPS1=<ip-soc-core> IP_VPS2=<ip-soc-elk> bash demo/demo-soc.sh
 - C'est une configuration de **laboratoire** : la sécurité et le TLS d'Elasticsearch y sont désactivés. Réactivez-les avant toute mise en production, et n'exposez jamais les ports 9200, 5601 et 5044 sur Internet.
 - Après une démonstration, supprimez le compte `testattack` et le fichier `/etc/sudoers.d/demo-nmap`.
 
+## Vos retours sont les bienvenus
+
+Ce SOC est appelé à évoluer et je suis ouvert à toutes les critiques, qu'elles portent sur l'architecture, les règles de détection, la sécurité ou la documentation. Pour signaler une erreur ou proposer une amélioration, ouvrez une [issue](https://github.com/Scotty-lord/soc-wazuh-suricata-elk/issues) ou une pull request.
+
 ## Auteur
 
 Scoth Donald Franck GOUIFE DONG · [Portfolio](https://scotty-lord.github.io/portfolio)
